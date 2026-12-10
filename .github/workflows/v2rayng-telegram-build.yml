@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: 2dust/v2rayNG
-          ref: master
+          ref: 423e852ac424906a17158429de53d509c12aceba
           path: v2rayNG-src
           submodules: recursive
           fetch-depth: 0
@@ -77,7 +77,7 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod 755 gradlew
-          ./gradlew --no-daemon :app:assemblePlaystoreDebug -PNDK_VERSION="$NDK_VERSION"
+          ./gradlew --no-daemon :app:testPlaystoreDebugUnitTest :app:compilePlaystoreDebugKotlin :app:assemblePlaystoreDebug -PNDK_VERSION="$NDK_VERSION"
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v7
