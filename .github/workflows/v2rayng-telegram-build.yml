@@ -1,0 +1,88 @@
+name: Build v2rayNG with Telegram check
+
+on:
+  push:
+    branches:
+      - work/v2rayng-telegram-ping
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: '30.0.16248370'
+    steps:
+      - name: Checkout build scripts
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Checkout upstream v2rayNG sources
+        uses: actions/checkout@v7
+        with:
+          repository: 2dust/v2rayNG
+          ref: master
+          path: v2rayNG-src
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Apply Telegram-check changes
+        run: python3 tools/patch_v2rayng_telegram.py v2rayNG-src
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          log-accepted-android-sdk-licenses: false
+          cmdline-tools-version: '14742923'
+          packages: 'platforms;android-37.1 build-tools;37.0.0 platform-tools'
+
+      - name: Install NDK
+        run: |
+          echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=0 --install "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Build HEV native libraries
+        working-directory: v2rayNG-src
+        run: |
+          bash compile-hevtun.sh
+          mkdir -p V2rayNG/app/libs
+          cp -r libs/. V2rayNG/app/libs/
+
+      - name: Resolve AndroidLibXrayLite tag
+        working-directory: v2rayNG-src/AndroidLibXrayLite
+        run: |
+          CURRENT_TAG=$(git describe --tags --abbrev=0)
+          echo "CURRENT_TAG=$CURRENT_TAG" >> "$GITHUB_ENV"
+
+      - name: Download libv2ray
+        uses: robinraju/release-downloader@v1.13
+        with:
+          repository: 2dust/AndroidLibXrayLite
+          tag: ${{ env.CURRENT_TAG }}
+          fileName: libv2ray.aar
+          out-file-path: v2rayNG-src/V2rayNG/app/libs/
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Assemble debug APKs
+        working-directory: v2rayNG-src/V2rayNG
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod 755 gradlew
+          ./gradlew --no-daemon :app:assemblePlaystoreDebug -PNDK_VERSION="$NDK_VERSION"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: v2rayNG-telegram-check-apks
+          path: v2rayNG-src/V2rayNG/app/build/outputs/apk/playstore/debug/*.apk
+          if-no-files-found: error
+          retention-days: 10
