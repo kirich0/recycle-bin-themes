@@ -128,6 +128,11 @@ anchor = "    private fun queueTestResult(result: RealPingResult, request: MainT
 helper = "    private fun applySingleTelegramResult(guid: String, available: Boolean) {\n        groupUiFlows.values.forEach { groupFlow ->\n            groupFlow.update { current ->\n                current.copy(\n                    servers = current.servers.map { server -> if (server.guid == guid) server.copy(telegramAvailable = available) else server },\n                    rows = current.rows.map { row -> if (row.guid == guid) row.copy(telegramAvailable = available) else row },\n                )\n            }\n        }\n        viewModelScope.launch(ioDispatcher) {\n            cacheMutex.withLock {\n                groupDataCache.replaceAll { _, servers ->\n                    servers.map { server -> if (server.guid == guid) server.copy(telegramAvailable = available) else server }\n                }\n            }\n        }\n    }\n\n"
 edit("V2rayNG/app/src/main/java/com/v2ray/ang/vm/MainViewModel.kt", anchor, helper + anchor)
 
+# The existing ServerGroupUiState test constructs rows positionally.
+edit("V2rayNG/app/src/test/java/com/v2ray/ang/ui/main/ServerGroupUiStateTest.kt",
+     'ServerRowUiModel(it, profile, "", "", "", 0, "")',
+     'ServerRowUiModel(it, profile, "", "", "", 0, "", null)')
+
 # Deterministic sorting helper and regression test.
 sort_source = """package com.v2ray.ang.handler
 
