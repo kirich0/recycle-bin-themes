@@ -110,6 +110,9 @@ edit("V2rayNG/app/src/main/java/com/v2ray/ang/vm/MainViewModel.kt",
      "        pendingTestResults[result.guid] = result.delayMillis",
      "        pendingTestResults[result.guid] = result")
 edit("V2rayNG/app/src/main/java/com/v2ray/ang/vm/MainViewModel.kt",
+     "                groupDataCache[request.groupId] = applyTestDelayResults(cached, drained)",
+     "                groupDataCache[request.groupId] = applyTestResults(cached, drained)")
+edit("V2rayNG/app/src/main/java/com/v2ray/ang/vm/MainViewModel.kt",
      "                servers = applyTestDelayResults(current.servers, updates),\n                rows = applyTestDelayResultsToRows(current.rows, updates),",
      "                servers = applyTestResults(current.servers, updates),\n                rows = applyTestResultsToRows(current.rows, updates),")
 edit("V2rayNG/app/src/main/java/com/v2ray/ang/vm/MainViewModel.kt",
