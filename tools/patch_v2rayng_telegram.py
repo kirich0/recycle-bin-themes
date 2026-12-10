@@ -131,7 +131,7 @@ edit("V2rayNG/app/src/main/java/com/v2ray/ang/vm/MainViewModel.kt", anchor, help
 # The existing ServerGroupUiState test constructs rows positionally.
 edit("V2rayNG/app/src/test/java/com/v2ray/ang/ui/main/ServerGroupUiStateTest.kt",
      'ServerRowUiModel(it, profile, "", "", "", 0, "")',
-     'ServerRowUiModel(it, profile, "", "", "", 0, "", null)')
+     'ServerRowUiModel(it, profile, "", "", "", 0, null, "")')
 
 # Deterministic sorting helper and regression test.
 sort_source = """package com.v2ray.ang.handler
